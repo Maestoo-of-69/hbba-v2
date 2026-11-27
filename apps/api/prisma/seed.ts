@@ -26,8 +26,13 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Without a usable password the site still starts, just without an admin
+  // (there is no default password). Set ADMIN_PASSWORD and redeploy to create it.
   const password = process.env.ADMIN_PASSWORD;
-  if (!password || password.length < 12) throw new Error("ADMIN_PASSWORD is required (12+ characters) to create the administrator");
+  if (!password || password.length < 12) {
+    console.warn("WARNING: ADMIN_PASSWORD is missing or shorter than 12 characters; the administrator was not created.");
+    return;
+  }
 
   const admin = await prisma.user.create({
     data: { email, name, passwordHash: await bcrypt.hash(password, 12), role: UserRole.ADMIN },
