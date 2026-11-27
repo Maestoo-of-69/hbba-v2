@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+**/src/generated
+**/.taste-skill
+shots
+docs/screenshots
+npm-debug.log*

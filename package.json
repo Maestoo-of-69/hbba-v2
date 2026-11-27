@@ -1,0 +1,19 @@
+{
+  "name": "hbba-v2",
+  "version": "3.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @hbba2/api && npm run build -w @hbba2/web",
+    "typecheck": "npm run typecheck -w @hbba2/api && npm run typecheck -w @hbba2/web",
+    "test": "npm run test -w @hbba2/api",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f web api postgres"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

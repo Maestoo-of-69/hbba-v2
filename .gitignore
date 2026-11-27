@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+apps/api/src/generated/
+.env
+.env.*
+!.env.example
+*.log
+.taste-skill/
+shots/
+next-env.d.ts
+*.tsbuildinfo
