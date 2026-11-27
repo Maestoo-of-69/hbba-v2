@@ -1,0 +1,36 @@
+# One container for Render's free plan: the API (internal, port 4100) and the
+# Next.js site (public, Render's PORT) run side by side, so the site reaches the
+# API on 127.0.0.1 and only one free instance is used. Local development keeps
+# the three-container docker-compose.yml.
+FROM node:22-alpine AS dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+RUN npm ci --no-audit --no-fund
+
+FROM dependencies AS builder
+# Baked into the Next.js rewrite at build time: the API in the same container.
+ENV API_INTERNAL_URL=http://127.0.0.1:4100 NEXT_TELEMETRY_DISABLED=1
+COPY tsconfig.base.json ./
+COPY apps ./apps
+RUN npm run build -w @hbba2/api && npm run build -w @hbba2/web
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
+# API: full node_modules (the Prisma CLI runs migrations at start)
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
+COPY --from=builder /app/apps/api/prisma.config.ts ./apps/api/prisma.config.ts
+# Site: the standalone Next.js server with its own trimmed node_modules
+COPY --from=builder /app/apps/web/.next/standalone ./web
+COPY --from=builder /app/apps/web/.next/static ./web/apps/web/.next/static
+COPY --from=builder /app/apps/web/public ./web/apps/web/public
+COPY render-start.sh ./render-start.sh
+USER node
+EXPOSE 10000
+CMD ["sh", "/app/render-start.sh"]

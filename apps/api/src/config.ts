@@ -9,7 +9,8 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(4100),
   DATABASE_URL: z.string().min(1, "is required"),
   // Comma-separated list of origins allowed to send state-changing requests.
-  WEB_ORIGIN: z.string().min(1).default("http://localhost:3100"),
+  // On Render the site's public URL is RENDER_EXTERNAL_URL (set by Render).
+  WEB_ORIGIN: z.string().min(1).default(process.env.RENDER_EXTERNAL_URL || "http://localhost:3100"),
   JWT_SECRET: z.string().min(32, "must be at least 32 characters"),
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
 });

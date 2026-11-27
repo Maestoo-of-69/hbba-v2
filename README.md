@@ -63,6 +63,25 @@ MSD Manuals или WHO, а в результате есть 1–3 ссылки �
 Порты, имена контейнеров (`hbba2-*`), том и имя cookie (`hbba2_session`) отличаются от первой версии
 HBBA, поэтому обе версии могут работать одновременно.
 
+## Деплой на Render (бесплатно)
+
+В репозитории есть `render.yaml` (Blueprint). Он создаёт один бесплатный веб-сервис, где сайт и API
+работают в одном контейнере (`Dockerfile.render`, `render-start.sh`), и бесплатную базу PostgreSQL.
+
+1. Войдите на https://dashboard.render.com и подключите свой GitHub.
+2. New → Blueprint → выберите репозиторий `hbba-v2` → Apply.
+3. Render спросит `ADMIN_PASSWORD`: введите пароль администратора (12+ символов).
+   `JWT_SECRET` Render сгенерирует сам, `DATABASE_URL` возьмёт из созданной базы.
+4. Через 5–10 минут сайт откроется по адресу вида `https://hbba2.onrender.com`
+   (точный адрес покажет Render). Администратор: `admin@hbba.local`.
+
+Ограничения бесплатного плана Render:
+- сервис засыпает после 15 минут без запросов, первое открытие после сна занимает около минуты;
+- бесплатная база работает 30 дней, затем 14 дней на переход на платный план, потом удаляется;
+- 750 бесплатных часов в месяц на аккаунт, одна бесплатная база на аккаунт.
+
+Каждый push в ветку `main` запускает новый деплой автоматически.
+
 ## Как устроено
 
 ```
@@ -125,7 +144,8 @@ npm run typecheck -w @hbba2/web                            # TypeScript веб-�
 
 ```
 hbba-v2/
-├─ docker-compose.yml
+├─ docker-compose.yml        локальный запуск (3 контейнера)
+├─ render.yaml, Dockerfile.render, render-start.sh   деплой на Render (1 контейнер)
 ├─ apps/
 │  ├─ api/   Dockerfile, prisma/ (schema, migrations, seed), src/ (index, auth, engine, knowledge/)
 │  └─ web/   Dockerfile, app/ (страницы), components/, lib/, hooks/, public/ (лендинг и дизайн-кит)

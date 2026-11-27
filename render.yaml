@@ -1,0 +1,37 @@
+# Render Blueprint: one free web service (site + API in one container) and one
+# free PostgreSQL database. Docs: https://render.com/docs/blueprint-spec
+# Free Postgres expires 30 days after creation (14-day grace to upgrade).
+services:
+  - type: web
+    name: hbba2
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hbba2-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Asked once when the Blueprint is created: 12+ characters.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@hbba.local
+      # Render terminates HTTPS, so the session cookie is marked Secure.
+      - key: COOKIE_SECURE
+        value: "true"
+      # WEB_ORIGIN is not set: the API falls back to RENDER_EXTERNAL_URL.
+
+databases:
+  - name: hbba2-db
+    plan: free
+    region: frankfurt
+    databaseName: hbba2
+    user: hbba2
+    postgresMajorVersion: "17"
